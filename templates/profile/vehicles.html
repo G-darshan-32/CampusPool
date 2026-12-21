@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}My Vehicles — CampusPool{% endblock %}
+
+{% block content %}
+<h2>Add a vehicle</h2>
+<p class="subtitle">New vehicles require admin approval before you can publish rides.</p>
+
+<div class="card card-narrow">
+  <form method="post" action="{{ url_for('profile.vehicles') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group">
+      <label for="type">Type</label>
+      <select id="type" name="type" required>
+        <option value="">Select…</option>
+        <option value="car">Car</option>
+        <option value="bike">Bike</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="number_plate">Number plate</label>
+      <input id="number_plate" name="number_plate" type="text"
+             placeholder="TN07BK1234" required>
+      <small>Format: state code + district + series + number, e.g. TN07BK1234</small>
+    </div>
+    <div class="form-group">
+      <label for="seats">Passenger seats <small>(excluding driver)</small></label>
+      <input id="seats" name="seats" type="number" min="1" max="6" required>
+    </div>
+    <div class="form-group">
+      <label for="mileage_kmpl">Mileage (km/l)</label>
+      <input id="mileage_kmpl" name="mileage_kmpl" type="number"
+             min="1" step="0.1" placeholder="15.0" required>
+    </div>
+    <button type="submit" class="btn btn-primary btn-full">Add vehicle</button>
+  </form>
+</div>
+
+{% if vehicles %}
+  <h3 style="margin-top:2rem;">Your vehicles</h3>
+  {% for v in vehicles %}
+  <div class="card" style="margin-bottom:1rem;">
+    <strong>{{ v['type']|capitalize }}</strong> —
+    <span class="monospace">{{ v['number_plate'] }}</span>
+    · {{ v['seats'] }} seats · {{ v['mileage_kmpl'] }} km/l
+    {% if v['is_approved'] %}
+      <span class="badge badge-success">Approved</span>
+    {% else %}
+      <span class="badge badge-warning">Pending approval</span>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% endif %}
+
+<p><a href="{{ url_for('profile.profile') }}">← Back to profile</a></p>
+{% endblock %}

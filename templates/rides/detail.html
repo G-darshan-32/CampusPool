@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}Ride Detail — CampusPool{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url_for('main.dashboard') }}">Dashboard</a> › Ride detail
+</div>
+
+<h2>
+  Ride on {{ ride['departure_time']|ist }}
+  {% if ride['status'] == 'cancelled' %}<span class="badge badge-danger">Cancelled</span>{% endif %}
+</h2>
+
+<div class="two-col">
+<!-- Left: ride info + map -->
+<div>
+  <div class="card">
+    <h3>Route</h3>
+    <div id="map" class="map-container" style="height:260px;"></div>
+    <ol class="stop-route-list">
+      {% for s in ride_stops %}
+        <li>
+          <span class="stop-km">{{ s['cumulative_km']|round(1) }} km</span>
+          {{ s['stop_name'] }}
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+
+  {% if fare_bd %}
+  <div class="card">
+    <h3>Estimated cost sharing
+      <small class="text-muted">(voluntary, not a fare)</small>
+    </h3>
+    <p>Cost per km: ₹{{ "%.2f"|format(fare_bd['cost_per_km']) }}
+       (fuel ₹{{ ride['fuel_price_per_l'] }}/l, {{ ride['mileage_kmpl'] }} km/l)</p>
+    <p>Total trip fuel cost: ₹{{ "%.0f"|format(fare_bd['total_cost']) }}</p>
+    {% if my_booking %}
+      <p class="fare-highlight">Your estimated contribution:
+         <strong>₹{{ my_booking['fare_estimate'] }}</strong></p>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<!-- Right: actions -->
+<div>
+  <div class="card">
+    <h3>Driver</h3>
+    <p><strong>{{ ride['driver_name'] }}</strong></p>
+    <p>{{ ride['vehicle_type']|capitalize }} · {{ ride['number_plate'] }} ·
+       {{ ride['seats'] }} seats</p>
+    <p>Reliability: {{ "%.0f"|format(ride['reliability_score'] * 100) }}%</p>
+
+    {% if driver_phone %}
+      <!-- Phone only shown to accepted passenger while ride is active -->
+      <p>📞 <strong>{{ driver_phone }}</strong></p>
+    {% endif %}
+  </div>
+
+  {% if not is_driver %}
+    {% if ride['status'] == 'open' %}
+      {% if my_request %}
+        {% if my_request['status'] == 'pending' %}
+          <div class="card">
+            <p class="badge badge-info">Request pending — waiting for driver.</p>
+          </div>
+        {% elif my_request['status'] == 'accepted' and my_booking %}
+          <div class="card">
+            <p class="badge badge-success">✓ Booked!</p>
+            <p>Your ride code: <span class="ride-code">{{ my_booking['ride_code'] }}</span></p>
+            <p class="text-muted small">Show this code to the driver at pickup.</p>
+            <p>Share link:
+              <a href="{{ url_for('bookings.share_trip', token=my_booking['share_token']) }}"
+                 target="_blank">Share this trip</a></p>
+            <form method="post" action="{{ url_for('bookings.cancel_booking', booking_id=my_booking['id']) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input name="reason" placeholder="Reason (optional)" class="input-sm">
+              <button type="submit" class="btn btn-sm btn-danger"
+                      onclick="return confirm('Cancel this booking?')">Cancel booking</button>
+            </form>
+          </div>
+        {% elif my_request['status'] == 'rejected' %}
+          <div class="card">
+            <p class="badge badge-danger">Request not accepted.</p>
+          </div>
+        {% endif %}
+      {% else %}
+        <!-- Request form -->
+        <div class="card">
+          <h3>Request a seat</h3>
+          <form method="post" action="{{ url_for('rides.request_seat', ride_id=ride['id']) }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+              <label>Pickup stop</label>
+              <select name="pickup_stop_id" required>
+                <option value="">Select…</option>
+                {% for s in ride_stops %}
+                  <option value="{{ s['stop_id'] }}">{{ s['stop_name'] }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Drop stop</label>
+              <select name="drop_stop_id" required>
+                <option value="">Select…</option>
+                {% for s in ride_stops %}
+                  <option value="{{ s['stop_id'] }}">{{ s['stop_name'] }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Request seat</button>
+          </form>
+        </div>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+
+  {% if is_driver %}
+    <div class="card">
+      <h3>Driver actions</h3>
+      <a href="{{ url_for('bookings.request_inbox', ride_id=ride['id']) }}"
+         class="btn btn-primary btn-full">View requests</a>
+      <a href="{{ url_for('bookings.enter_code', ride_id=ride['id']) }}"
+         class="btn btn-secondary btn-full" style="margin-top:.5rem;">
+        🔢 Confirm boarding (enter code)
+      </a>
+
+      {% if accepted_passenger_phones %}
+        <h4 style="margin-top:1rem;">Accepted passengers</h4>
+        {% for pid, info in accepted_passenger_phones.items() %}
+          <div class="list-row">
+            <span>{{ info['name'] }}</span>
+            <span>📞 <strong>{{ info['phone'] }}</strong></span>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      {% if ride['status'] in ('open', 'in_progress') %}
+        <form method="post" action="{{ url_for('bookings.cancel_ride', ride_id=ride['id']) }}"
+              style="margin-top:.75rem;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input name="reason" placeholder="Cancellation reason" class="input-sm">
+          <button type="submit" class="btn btn-danger btn-full"
+                  onclick="return confirm('Cancel this entire ride?')" style="margin-top:.5rem;">
+            Cancel ride
+          </button>
+        </form>
+      {% endif %}
+      {% if ride['status'] in ('open', 'in_progress') %}
+        <form method="post" action="{{ url_for('bookings.complete_ride', ride_id=ride['id']) }}"
+              style="margin-top:.5rem;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-success btn-full"
+                  onclick="return confirm('Mark this ride as completed?')">
+            ✓ Mark ride completed
+          </button>
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+</div><!-- end two-col -->
+
+<!-- Leaflet map -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const stops = {{ ride_stops | tojson }};
+  if (stops.length > 0) {
+    const map = L.map('map').setView([stops[0].lat, stops[0].lng], 11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(map);
+
+    const coords = stops.map(s => [s.lat, s.lng]);
+    L.polyline(coords, {color: '#2563eb', weight: 4}).addTo(map);
+
+    stops.forEach((s, i) => {
+      const icon = i === 0 ? '🟢' : i === stops.length - 1 ? '🔴' : '⚪';
+      L.marker([s.lat, s.lng])
+       .bindPopup(`${icon} <strong>${s.stop_name}</strong><br>${s.cumulative_km.toFixed(1)} km`)
+       .addTo(map);
+    });
+
+    map.fitBounds(coords);
+  }
+</script>
+{% endblock %}

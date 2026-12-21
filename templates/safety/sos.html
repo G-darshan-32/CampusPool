@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}SOS — CampusPool{% endblock %}
+
+{% block content %}
+<div class="card card-narrow sos-card">
+  <h2>🆘 SOS — Emergency</h2>
+
+  {% if triggered %}
+    <div class="flash flash-error" style="margin-bottom:1rem;">
+      SOS has been logged. Your location and ride details are shown below.
+      Share this page or call your emergency contact immediately.
+    </div>
+  {% endif %}
+
+  <h3>Ride details</h3>
+  <p><strong>Driver:</strong> {{ ride['driver_name'] }}</p>
+  <p><strong>Driver phone:</strong>
+    {% if ride['driver_phone'] %}
+      <a href="tel:{{ ride['driver_phone'] }}"><strong>{{ ride['driver_phone'] }}</strong></a>
+    {% else %}
+      <em>Not available</em>
+    {% endif %}
+  </p>
+  <p><strong>Departure:</strong> {{ ride['departure_time']|ist }}</p>
+
+  {% if ec %}
+    <h3 style="margin-top:1rem;">Your emergency contact</h3>
+    <p><strong>{{ ec['name'] }}</strong> ({{ ec['relation'] or 'Contact' }})</p>
+    <p>📞 <a href="tel:{{ ec['phone'] }}"><strong>{{ ec['phone'] }}</strong></a></p>
+  {% else %}
+    <p class="text-danger">⚠️ No emergency contact saved.
+      <a href="{{ url_for('profile.emergency_contact') }}">Add one now.</a>
+    </p>
+  {% endif %}
+
+  {% if not triggered %}
+    <form method="post" style="margin-top:1.5rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label for="notes">What's happening? <small>(optional)</small></label>
+        <textarea id="notes" name="notes" rows="3"
+                  placeholder="Brief description of the situation…"></textarea>
+      </div>
+      <button type="submit" class="btn btn-danger btn-full">
+        🆘 Trigger SOS — Log this emergency
+      </button>
+    </form>
+  {% endif %}
+
+  <p style="margin-top:1rem;">
+    <a href="{{ url_for('main.dashboard') }}">← Back to dashboard</a>
+  </p>
+</div>
+{% endblock %}

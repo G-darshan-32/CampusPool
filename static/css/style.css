@@ -1,0 +1,589 @@
+/* CampusPool — mobile-first stylesheet
+   Every class used in templates is defined here.
+   No build step — plain CSS loaded via <link> in base.html. */
+
+/* ── Variables ──────────────────────────────────────────────────────────── */
+:root {
+  --primary:    #2563eb;
+  --primary-dk: #1d4ed8;
+  --success:    #16a34a;
+  --warning:    #d97706;
+  --danger:     #dc2626;
+  --info:       #0891b2;
+  --bg:         #f8fafc;
+  --surface:    #ffffff;
+  --border:     #e2e8f0;
+  --text:       #1e293b;
+  --muted:      #64748b;
+  --radius:     8px;
+  --shadow:     0 1px 4px rgba(0,0,0,.08);
+}
+
+/* ── Reset ──────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a { color: var(--primary); }
+a:hover { text-decoration: underline; }
+
+textarea {
+  width: 100%;
+  padding: .6rem .8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 1rem;
+  font-family: inherit;
+  resize: vertical;
+}
+textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+}
+
+/* ── Navbar ─────────────────────────────────────────────────────────────── */
+.navbar {
+  background: var(--primary);
+  color: #fff;
+  padding: .75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.navbar-brand {
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-decoration: none;
+}
+.navbar-links { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.navbar-links a { color: rgba(255,255,255,.9); text-decoration: none; font-size: .95rem; }
+.navbar-links a:hover { color: #fff; text-decoration: underline; }
+.navbar-user { font-size: .9rem; opacity: .8; }
+
+/* ── Flash messages ─────────────────────────────────────────────────────── */
+.flash-container { max-width: 860px; margin: 1rem auto 0; padding: 0 1rem; }
+.flash {
+  padding: .75rem 1rem;
+  border-radius: var(--radius);
+  margin-bottom: .5rem;
+  font-size: .95rem;
+}
+.flash-success { background: #dcfce7; border-left: 4px solid var(--success); color: #15803d; }
+.flash-error   { background: #fee2e2; border-left: 4px solid var(--danger);  color: #b91c1c; }
+.flash-warning { background: #fef3c7; border-left: 4px solid var(--warning); color: #92400e; }
+.flash-info    { background: #e0f2fe; border-left: 4px solid var(--info);    color: #0369a1; }
+
+/* ── Container ──────────────────────────────────────────────────────────── */
+.container {
+  flex: 1;
+  max-width: 900px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  width: 100%;
+}
+
+/* ── Cards ──────────────────────────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shadow);
+}
+.card h3 { margin-bottom: .75rem; font-size: 1.05rem; }
+.card-narrow { max-width: 440px; margin: 0 auto 1.25rem; }
+
+/* ── Forms ──────────────────────────────────────────────────────────────── */
+.form-group { margin-bottom: 1rem; }
+.form-group label {
+  display: block;
+  font-size: .9rem;
+  font-weight: 600;
+  margin-bottom: .3rem;
+}
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: .6rem .8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 1rem;
+  background: #fff;
+  transition: border-color .15s;
+}
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+}
+.form-group small { font-size: .8rem; color: var(--muted); display: block; margin-top: .2rem; }
+.form-footer { margin-top: 1rem; font-size: .9rem; color: var(--muted); text-align: center; }
+.subtitle { color: var(--muted); margin-bottom: 1.25rem; font-size: .95rem; }
+
+/* Two-column form row (search page) */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+@media (max-width: 540px) { .form-row { grid-template-columns: 1fr; } }
+
+/* Checkbox inline */
+.checkbox-group label {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-weight: normal;
+  cursor: pointer;
+}
+.checkbox-group input[type="checkbox"] { width: auto; }
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-block;
+  padding: .6rem 1.3rem;
+  border-radius: var(--radius);
+  font-size: .95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  text-decoration: none;
+  transition: background .15s, opacity .15s;
+  line-height: 1.4;
+}
+.btn:hover { opacity: .9; text-decoration: none; }
+.btn-primary   { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dk); opacity: 1; }
+.btn-secondary { background: var(--border); color: var(--text); }
+.btn-secondary:hover { background: #cbd5e1; opacity: 1; }
+.btn-danger    { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: #b91c1c; opacity: 1; }
+.btn-success   { background: var(--success); color: #fff; }
+.btn-success:hover { background: #15803d; opacity: 1; }
+.btn-full { width: 100%; text-align: center; display: block; }
+.btn-sm { padding: .35rem .8rem; font-size: .85rem; }
+
+/* Text-only link button */
+.btn-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: .85rem;
+  cursor: pointer;
+  color: var(--primary);
+}
+.btn-link.danger { color: var(--danger); }
+.btn-link:hover { text-decoration: underline; }
+
+/* Small inline input (used beside action buttons) */
+.input-sm {
+  padding: .35rem .6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: .85rem;
+  width: 160px;
+}
+
+/* ── Badges ─────────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  padding: .2rem .55rem;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.badge-success { background: #dcfce7; color: #15803d; }
+.badge-warning { background: #fef3c7; color: #92400e; }
+.badge-danger  { background: #fee2e2; color: #b91c1c; }
+.badge-info    { background: #e0f2fe; color: #0369a1; }
+
+/* ── Typography helpers ─────────────────────────────────────────────────── */
+.text-muted   { color: var(--muted); }
+.text-danger  { color: var(--danger); }
+.small        { font-size: .85rem; }
+.monospace    { font-family: ui-monospace, monospace; letter-spacing: .05em; }
+
+/* ── Dashboard grid ─────────────────────────────────────────────────────── */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.card-action {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1rem;
+  text-align: center;
+  text-decoration: none;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .4rem;
+  font-weight: 600;
+  font-size: .95rem;
+  transition: box-shadow .15s, border-color .15s;
+  box-shadow: var(--shadow);
+}
+.card-action:hover {
+  border-color: var(--primary);
+  box-shadow: 0 2px 10px rgba(37,99,235,.12);
+  text-decoration: none;
+}
+.card-action-icon { font-size: 1.9rem; }
+
+/* Notification dot on nav/card */
+.notif-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--danger);
+  color: #fff;
+  font-size: .7rem;
+  font-weight: 700;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 999px;
+  padding: 0 .2rem;
+  vertical-align: middle;
+  margin-left: .25rem;
+}
+
+/* ── Info box ───────────────────────────────────────────────────────────── */
+.info-box {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: var(--radius);
+  padding: .75rem 1rem;
+  font-size: .9rem;
+  color: #1e40af;
+}
+
+/* ── List row (dashboard summaries) ────────────────────────────────────── */
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .5rem 0;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.list-row:last-child { border-bottom: none; }
+.list-row > span:first-child { flex: 1; min-width: 0; }
+
+/* ── Breadcrumb ─────────────────────────────────────────────────────────── */
+.breadcrumb { font-size: .85rem; color: var(--muted); margin-bottom: .75rem; }
+.breadcrumb a { color: var(--muted); }
+
+/* ── Two-column layout (ride detail) ───────────────────────────────────── */
+.two-col {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (max-width: 680px) { .two-col { grid-template-columns: 1fr; } }
+
+/* ── Map container ──────────────────────────────────────────────────────── */
+.map-container {
+  height: 300px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin-bottom: 1rem;
+  z-index: 0;          /* keep below modals */
+}
+
+/* ── Stop route list (ride detail) ─────────────────────────────────────── */
+.stop-route-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.stop-route-list li {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .3rem 0;
+  border-left: 2px solid var(--border);
+  padding-left: .75rem;
+  font-size: .9rem;
+}
+.stop-route-list li:first-child { border-color: var(--success); }
+.stop-route-list li:last-child  { border-color: var(--danger); }
+.stop-km {
+  font-size: .78rem;
+  color: var(--muted);
+  min-width: 3.5rem;
+  text-align: right;
+}
+
+/* ── Route summary (search / inbox / bookings) ──────────────────────────── */
+.route-summary {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+  margin: .4rem 0;
+}
+.stop-pill {
+  display: inline-block;
+  padding: .15rem .55rem;
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 600;
+}
+.stop-pill.pickup { background: #dcfce7; color: #15803d; }
+.stop-pill.drop   { background: #fee2e2; color: #b91c1c; }
+.route-arrow      { color: var(--muted); font-size: .9rem; }
+
+/* ── Ride code (big prominent display) ─────────────────────────────────── */
+.ride-code {
+  font-family: ui-monospace, monospace;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  color: var(--primary);
+  background: #eff6ff;
+  padding: .15rem .5rem;
+  border-radius: var(--radius);
+}
+
+/* ── Fare estimate ──────────────────────────────────────────────────────── */
+.fare-estimate {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: var(--radius);
+  padding: .5rem .75rem;
+  font-size: .9rem;
+  margin: .5rem 0;
+}
+.fare-highlight {
+  font-size: 1rem;
+  color: var(--success);
+}
+
+/* ── Score badges ───────────────────────────────────────────────────────── */
+.score-badge {
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.score-top .score-badge { color: var(--primary); }
+
+.recommended-badge {
+  display: inline-block;
+  background: var(--primary);
+  color: #fff;
+  padding: .15rem .5rem;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 700;
+  margin-right: .4rem;
+}
+.recommended-banner {
+  background: #eff6ff;
+  color: var(--primary);
+  font-size: .82rem;
+  font-weight: 700;
+  padding: .3rem .6rem;
+  border-radius: var(--radius) var(--radius) 0 0;
+  margin: -.75rem -.75rem .75rem;
+  border-bottom: 1px solid #bfdbfe;
+}
+
+/* ── Score breakdown (details/summary) ─────────────────────────────────── */
+.score-breakdown {
+  font-size: .85rem;
+  color: var(--muted);
+  margin: .4rem 0;
+}
+.score-breakdown summary { cursor: pointer; color: var(--primary); }
+.breakdown-list { margin: .4rem 0 0 1rem; }
+.breakdown-list li { margin-bottom: .2rem; }
+.weight { color: var(--muted); }
+
+/* ── Ride card (search results) ─────────────────────────────────────────── */
+.ride-card { transition: box-shadow .15s; }
+.ride-card:hover { box-shadow: 0 4px 16px rgba(37,99,235,.1); }
+.ride-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: .4rem;
+}
+.ride-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: .75rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--border);
+}
+.results-count { font-size: .95rem; color: var(--muted); margin-bottom: .75rem; }
+
+/* ── Request inbox cards ────────────────────────────────────────────────── */
+.request-card { border-left: 3px solid var(--border); }
+.request-recommended { border-left-color: var(--primary); }
+.accepted-card { border-left-color: var(--success); }
+.request-header {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+  margin-bottom: .3rem;
+}
+.request-actions { margin-top: .75rem; display: flex; gap: .5rem; flex-wrap: wrap; }
+.score-pill {
+  background: #eff6ff;
+  color: var(--primary);
+  padding: .15rem .5rem;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 600;
+}
+.gender-tag {
+  background: #f1f5f9;
+  color: var(--muted);
+  padding: .1rem .4rem;
+  border-radius: 999px;
+  font-size: .75rem;
+}
+
+/* ── Booking cards ──────────────────────────────────────────────────────── */
+.booking-card { border-left: 3px solid var(--success); }
+.booking-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: .4rem;
+}
+
+/* ── Notifications ──────────────────────────────────────────────────────── */
+.notification {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: .5rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: .9rem;
+  flex-wrap: wrap;
+}
+.notification:last-child { border-bottom: none; }
+.notification-unread { background: #eff6ff; padding: .5rem .75rem;
+                        border-radius: var(--radius); border: none; }
+
+/* ── Table ──────────────────────────────────────────────────────────────── */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .9rem;
+}
+.table th {
+  text-align: left;
+  padding: .5rem .75rem;
+  border-bottom: 2px solid var(--border);
+  font-size: .82rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.table td {
+  padding: .5rem .75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.table tr:last-child td { border-bottom: none; }
+.table tr:hover td { background: #f8fafc; }
+
+/* ── Stats row (admin) ──────────────────────────────────────────────────── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.stat-num { font-size: 2rem; font-weight: 700; color: var(--primary); }
+.stat-label { font-size: .82rem; color: var(--muted); margin-top: .15rem; }
+
+/* ── Route builder (publish ride) ───────────────────────────────────────── */
+.route-builder { border: 1px solid var(--border); border-radius: var(--radius); padding: .75rem; }
+.stop-list { display: flex; flex-direction: column; gap: .4rem; margin-bottom: .75rem; }
+.stop-tag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f1f5f9;
+  border-radius: var(--radius);
+  padding: .35rem .6rem;
+  font-size: .9rem;
+}
+.stop-tag button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 1rem;
+  padding: 0 .2rem;
+}
+.stop-tag button:hover { color: var(--danger); }
+.stop-adder { display: flex; gap: .5rem; align-items: center; }
+.stop-adder select { flex: 1; }
+
+/* ── SOS card ───────────────────────────────────────────────────────────── */
+.sos-card { border-top: 4px solid var(--danger); }
+
+/* ── Empty state ────────────────────────────────────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--muted);
+}
+
+/* ── Footer ─────────────────────────────────────────────────────────────── */
+.footer {
+  text-align: center;
+  padding: 1rem;
+  font-size: .8rem;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  margin-top: auto;
+}
+
+/* ── Responsive tweaks ──────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .navbar { padding: .6rem 1rem; }
+  .card { padding: 1rem; }
+  .two-col { grid-template-columns: 1fr; }
+  .ride-code { font-size: 1.1rem; }
+}

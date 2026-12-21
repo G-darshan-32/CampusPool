@@ -1,0 +1,41 @@
+# CampusPool — git ignore rules
+
+# Database files (never commit live data)
+*.db
+*.db-shm
+*.db-wal
+
+# Environment / secrets
+.env
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Pytest
+.pytest_cache/
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Superseded documentation (kept locally, not in repo)
+docs/*_SUPERSEDED*
+docs/build_guide.py

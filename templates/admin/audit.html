@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Audit Log — CampusPool{% endblock %}
+
+{% block content %}
+<h2>Audit log <small class="text-muted">(last 100 entries)</small></h2>
+<p><a href="{{ url_for('admin.admin_dashboard') }}">← Admin panel</a></p>
+
+<div class="card" style="overflow-x:auto;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>When (IST)</th>
+        <th>Actor</th>
+        <th>Action</th>
+        <th>Target</th>
+        <th>Detail</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td class="text-muted small">{{ row['created_at']|ist }}</td>
+        <td>{{ row['actor_name'] or '(system)' }}</td>
+        <td><code>{{ row['action'] }}</code></td>
+        <td class="text-muted small">
+          {{ row['target_type'] or '' }}
+          {% if row['target_id'] %}#{{ row['target_id'] }}{% endif %}
+        </td>
+        <td class="text-muted small">{{ row['detail'] or '' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

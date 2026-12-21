@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — CampusPool{% endblock %}
+
+{% block content %}
+<h2>🛡️ Admin Panel</h2>
+
+<!-- Stats row -->
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-num">{{ stats.total_users }}</div>
+    <div class="stat-label">Users</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ stats.open_rides }}</div>
+    <div class="stat-label">Open rides</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ stats.total_bookings }}</div>
+    <div class="stat-label">Active bookings</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ stats.total_rides }}</div>
+    <div class="stat-label">Total rides</div>
+  </div>
+</div>
+
+<!-- Pending vehicle approvals -->
+<div class="card">
+  <h3>Pending vehicle approvals ({{ pending_vehicles|length }})</h3>
+  {% if pending_vehicles %}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Owner</th><th>Type</th><th>Plate</th>
+        <th>Seats</th><th>Mileage</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for v in pending_vehicles %}
+      <tr>
+        <td>{{ v['owner_name'] }}<br>
+            <small class="text-muted">{{ v['owner_email'] }}</small></td>
+        <td>{{ v['type']|capitalize }}</td>
+        <td class="monospace">{{ v['number_plate'] }}</td>
+        <td>{{ v['seats'] }}</td>
+        <td>{{ v['mileage_kmpl'] }} km/l</td>
+        <td>
+          <form method="post"
+                action="{{ url_for('admin.approve_vehicle', vid=v['id']) }}"
+                style="display:inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-primary">Approve</button>
+          </form>
+          <form method="post"
+                action="{{ url_for('admin.reject_vehicle', vid=v['id']) }}"
+                style="display:inline; margin-left:0.5rem;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input name="reason" placeholder="Reason" class="input-sm">
+            <button class="btn btn-sm btn-danger">Reject</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="text-muted">No pending approvals.</p>
+  {% endif %}
+</div>
+
+<!-- Flagged users -->
+<div class="card">
+  <h3>Flagged users ({{ flagged_users|length }})</h3>
+  {% if flagged_users %}
+  <table class="table">
+    <thead>
+      <tr><th>Name</th><th>Email</th><th>Reports</th><th>Cancels</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for u in flagged_users %}
+      <tr>
+        <td>{{ u['name'] }}</td>
+        <td>{{ u['email'] }}</td>
+        <td>{{ u['report_count'] }}</td>
+        <td>{{ u['cancel_count'] }}</td>
+        <td>
+          <form method="post"
+                action="{{ url_for('admin.unflag_user', uid=u['id']) }}"
+                style="display:inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-secondary"
+                    onclick="return confirm('Clear flag for {{ u['name'] }}?')">
+              Unflag
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="text-muted">No flagged users.</p>
+  {% endif %}
+</div>
+
+<!-- Recent reports -->
+<div class="card">
+  <h3>Recent reports</h3>
+  {% if recent_reports %}
+  <table class="table">
+    <thead>
+      <tr><th>Reporter</th><th>Reported</th><th>Reason</th><th>When</th></tr>
+    </thead>
+    <tbody>
+      {% for r in recent_reports %}
+      <tr>
+        <td>{{ r['reporter_name'] }}</td>
+        <td>{{ r['reported_name'] }}</td>
+        <td>{{ r['reason'][:80] }}</td>
+        <td class="text-muted small">{{ r['created_at']|ist }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="text-muted">No reports yet.</p>
+  {% endif %}
+</div>
+
+<a href="{{ url_for('admin.audit_log') }}" class="btn btn-secondary">
+  View audit log
+</a>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}My Bookings — CampusPool{% endblock %}
+
+{% block content %}
+<h2>My bookings &amp; requests</h2>
+
+<!-- Notifications -->
+{% if notifications %}
+<div class="card">
+  <h3>Notifications</h3>
+  {% for n in notifications %}
+    <div class="notification {% if not n['read_at'] %}notification-unread{% endif %}">
+      <span>{{ n['message'] }}</span>
+      <span class="text-muted small">{{ n['created_at']|ist }}</span>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Active bookings -->
+<h3>Confirmed bookings</h3>
+{% if bookings %}
+  {% for b in bookings %}
+  <div class="card booking-card">
+    <div class="booking-header">
+      <strong>{{ b['departure_time']|ist }}</strong>
+      <span class="badge {% if b['status'] == 'active' %}badge-success
+                          {% elif b['status'] == 'cancelled' %}badge-danger
+                          {% else %}badge-info{% endif %}">
+        {{ b['status']|capitalize }}
+      </span>
+    </div>
+    <p>
+      Driver: {{ b['driver_name'] }} ·
+      <span class="stop-pill pickup">{{ b['pickup_name'] }}</span>
+      <span class="route-arrow">→</span>
+      <span class="stop-pill drop">{{ b['drop_name'] }}</span>
+    </p>
+    {% if b['status'] == 'active' %}
+      <p>Ride code: <span class="ride-code">{{ b['ride_code'] }}</span>
+         (show to driver at pickup)</p>
+      <p>Estimated contribution: <strong>₹{{ b['fare_estimate'] }}</strong>
+         <small class="text-muted">(voluntary, not a fare)</small></p>
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:0.5rem;">
+        <a href="{{ url_for('bookings.share_trip', token=b['share_token']) }}"
+           target="_blank" class="btn btn-secondary btn-sm">Share trip link</a>
+        <a href="{{ url_for('rides.ride_detail', ride_id=b['ride_id']) }}"
+           class="btn btn-secondary btn-sm">View ride</a>
+        <a href="{{ url_for('safety.sos', ride_id=b['ride_id']) }}"
+           class="btn btn-danger btn-sm">🆘 SOS</a>
+        <form method="post" action="{{ url_for('bookings.cancel_booking', booking_id=b['id']) }}"
+              style="display:inline;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input name="reason" placeholder="Reason" class="input-sm">
+          <button type="submit" class="btn btn-sm btn-secondary"
+                  onclick="return confirm('Cancel this booking?')">Cancel</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+  <p class="text-muted">No confirmed bookings yet.</p>
+{% endif %}
+
+<!-- Pending requests -->
+<h3 style="margin-top:2rem;">Pending requests</h3>
+{% if pending_requests %}
+  {% for rr in pending_requests %}
+  <div class="card">
+    <strong>{{ rr['departure_time']|ist }}</strong> · {{ rr['driver_name'] }}
+    <div class="route-summary">
+      <span class="stop-pill pickup">{{ rr['pickup_name'] }}</span>
+      <span class="route-arrow">→</span>
+      <span class="stop-pill drop">{{ rr['drop_name'] }}</span>
+    </div>
+    <span class="badge badge-warning">Waiting for driver</span>
+  </div>
+  {% endfor %}
+{% else %}
+  <p class="text-muted">No pending requests.</p>
+{% endif %}
+{% endblock %}

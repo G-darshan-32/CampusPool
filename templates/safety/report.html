@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Report User — CampusPool{% endblock %}
+
+{% block content %}
+<div class="card card-narrow">
+  <h2>Report a user</h2>
+  <p class="subtitle">Reporting <strong>{{ reported['name'] }}</strong>.
+     All reports are reviewed by admin.</p>
+
+  <form method="post"
+        action="{{ url_for('safety.report_user', reported_id=reported_id) }}"
+        novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="ride_id" value="{{ request.args.get('ride_id', '') }}">
+
+    <div class="form-group">
+      <label for="reason">Describe the issue</label>
+      <textarea id="reason" name="reason" rows="4" required
+                placeholder="What happened?"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-danger btn-full">Submit report</button>
+  </form>
+
+  <p class="form-footer">
+    <a href="{{ url_for('main.dashboard') }}">Cancel</a>
+  </p>
+</div>
+{% endblock %}

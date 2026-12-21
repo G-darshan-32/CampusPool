@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Shared Trip — CampusPool{% endblock %}
+
+{% block content %}
+<div class="card card-narrow" style="max-width:520px;">
+  <h2>🚗 Shared trip info</h2>
+  <p class="subtitle">Read-only view — no login required.</p>
+
+  <p><strong>Driver:</strong> {{ ride['driver_name'] }}</p>
+  <p><strong>Vehicle:</strong> {{ ride['vehicle_type']|capitalize }}</p>
+  <p><strong>Departure:</strong> {{ ride['departure_time']|ist }}</p>
+  <p>
+    <strong>Pickup:</strong> {{ pickup_name }}
+    &nbsp;→&nbsp;
+    <strong>Drop:</strong> {{ drop_name }}
+  </p>
+
+  <div id="map" class="map-container" style="height:220px; margin-top:1rem;"></div>
+
+  <p class="text-muted small" style="margin-top:1rem;">
+    This link expires {{ booking['share_expires_at']|ist }}.
+    For safety queries, contact campus security.
+  </p>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const stops = {{ ride_stops | tojson }};
+  if (stops.length > 0) {
+    const map = L.map('map').setView([stops[0].lat, stops[0].lng], 11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors',
+    }).addTo(map);
+    const coords = stops.map(s => [s.lat, s.lng]);
+    L.polyline(coords, {color:'#2563eb', weight:4}).addTo(map);
+    stops.forEach(s => L.circleMarker([s.lat, s.lng], {radius:5, color:'#2563eb'})
+                          .bindPopup(s.stop_name).addTo(map));
+    map.fitBounds(coords);
+  }
+</script>
+{% endblock %}

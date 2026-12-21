@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Emergency Contact — CampusPool{% endblock %}
+
+{% block content %}
+<div class="card card-narrow">
+  <h2>Emergency contact</h2>
+  <p class="subtitle">This information is shown only during an SOS event.</p>
+
+  <form method="post" action="{{ url_for('profile.emergency_contact') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group">
+      <label for="name">Contact name</label>
+      <input id="name" name="name" type="text" value="{{ ec['name'] if ec else '' }}" required>
+    </div>
+    <div class="form-group">
+      <label for="phone">Phone number</label>
+      <input id="phone" name="phone" type="tel" value="{{ ec['phone'] if ec else '' }}" required>
+    </div>
+    <div class="form-group">
+      <label for="relation">Relation <small>(optional)</small></label>
+      <input id="relation" name="relation" type="text"
+             value="{{ ec['relation'] if ec else '' }}" placeholder="e.g. Parent, Sibling">
+    </div>
+    <button type="submit" class="btn btn-primary btn-full">Save</button>
+  </form>
+
+  <p class="form-footer"><a href="{{ url_for('profile.profile') }}">← Back to profile</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Login — CampusPool{% endblock %}
+
+{% block content %}
+<div class="card card-narrow">
+  <h2>Log in</h2>
+
+  <form method="post" action="{{ url_for('auth.login') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group">
+      <label for="email">College email</label>
+      <input id="email" name="email" type="email" autocomplete="email"
+             value="{{ email or '' }}" required autofocus>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password"
+             autocomplete="current-password" required>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-full">Log in</button>
+  </form>
+
+  <p class="form-footer">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+</div>
+{% endblock %}

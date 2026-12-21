@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Request Inbox — CampusPool{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url_for('rides.ride_detail', ride_id=ride['id']) }}">← Ride detail</a>
+</div>
+
+<h2>Request inbox</h2>
+<p class="subtitle">
+  Ride on {{ ride['departure_time']|ist }} ·
+  {{ ride['total_seats'] }} total seat{{ 's' if ride['total_seats'] != 1 }}
+</p>
+
+{% if pending %}
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+    <h3>Pending ({{ pending|length }})</h3>
+    <!-- Auto-fill button with heuristic disclaimer -->
+    <form method="post" action="{{ url_for('bookings.autofill', ride_id=ride['id']) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-primary"
+              onclick="return confirm('Auto-fill seats? This uses a greedy heuristic — it may not be optimal.')">
+        ⚡ Auto-fill seats
+      </button>
+    </form>
+  </div>
+  <p class="text-muted small">Auto-fill is a greedy heuristic: it accepts requests in score order
+     and may not find the maximum-passenger combination.</p>
+
+  {% for req in pending %}
+  <div class="card request-card {% if req.get('recommended') %}request-recommended{% endif %}">
+    {% if req.get('recommended') %}
+      <div class="recommended-banner">★ Recommended — highest score</div>
+    {% endif %}
+
+    <div class="request-header">
+      <strong>{{ req['passenger_name'] }}</strong>
+      {% if req['passenger_gender'] %}
+        <span class="gender-tag">{{ req['passenger_gender'] }}</span>
+      {% endif %}
+      <span class="score-pill">{{ "%.0f"|format(req['score'] * 100) }}% match</span>
+    </div>
+
+    <div class="route-summary">
+      <span class="stop-pill pickup">{{ req['pickup_name'] }}</span>
+      <span class="route-arrow">→</span>
+      <span class="stop-pill drop">{{ req['drop_name'] }}</span>
+    </div>
+
+    <p class="text-muted small">
+      Reliability: {{ "%.0f"|format(req['pax_reliability'] * 100) }}% ·
+      Requested {{ req['created_at']|ist }}
+    </p>
+
+    <div class="request-actions">
+      <form method="post"
+            action="{{ url_for('bookings.accept_request', ride_id=ride['id'], req_id=req['id']) }}"
+            style="display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-primary btn-sm">Accept</button>
+      </form>
+      <form method="post"
+            action="{{ url_for('bookings.reject_request', ride_id=ride['id'], req_id=req['id']) }}"
+            style="display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-secondary">Reject</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <p class="text-muted">No pending requests.</p>
+{% endif %}
+
+{% if accepted %}
+  <h3 style="margin-top:2rem;">Accepted ({{ accepted|length }})</h3>
+  {% for req in accepted %}
+  <div class="card request-card accepted-card">
+    <strong>{{ req['passenger_name'] }}</strong>
+    <div class="route-summary">
+      <span class="stop-pill pickup">{{ req['pickup_name'] }}</span>
+      <span class="route-arrow">→</span>
+      <span class="stop-pill drop">{{ req['drop_name'] }}</span>
+    </div>
+    {% if req['ride_code'] %}
+      <p class="text-muted small">Ride code: <span class="ride-code">{{ req['ride_code'] }}</span>
+         · Fare estimate: ₹{{ req['fare_estimate'] }}</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% endif %}
+{% endblock %}

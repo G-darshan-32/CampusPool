@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Confirm Boarding — CampusPool{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url_for('rides.ride_detail', ride_id=ride['id']) }}">← Ride detail</a>
+</div>
+
+<h2>Confirm passenger boarding</h2>
+<p class="subtitle">
+  Ask each passenger for their 4-digit ride code and enter it below.
+  Locked after {{ config.RIDE_CODE_MAX_ATTEMPTS }} wrong attempts.
+</p>
+
+{% if pending_board %}
+  {% for bk in pending_board %}
+  <div class="card">
+    <h3>{{ bk['pax_name'] }}</h3>
+    <form method="post"
+          action="{{ url_for('bookings.enter_code', ride_id=ride['id']) }}"
+          novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="booking_id" value="{{ bk['id'] }}">
+      <div class="form-row" style="align-items:flex-end;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="code-{{ bk['id'] }}">Ride code</label>
+          <input id="code-{{ bk['id'] }}" name="code" type="text"
+                 inputmode="numeric" maxlength="4" placeholder="0000"
+                 autocomplete="off" required
+                 style="font-size:1.5rem; letter-spacing:.3em; width:8rem;">
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary">
+            Confirm
+          </button>
+        </div>
+      </div>
+      {% if bk['code_attempts'] > 0 %}
+        <p class="text-danger small" style="margin-top:.4rem;">
+          ⚠ {{ bk['code_attempts'] }} failed attempt{{ 's' if bk['code_attempts'] != 1 }}.
+          {{ config.RIDE_CODE_MAX_ATTEMPTS - bk['code_attempts'] }} remaining.
+        </p>
+      {% endif %}
+    </form>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="empty-state">
+    <p>All accepted passengers have been confirmed, or no active bookings exist.</p>
+  </div>
+{% endif %}
+
+<a href="{{ url_for('rides.ride_detail', ride_id=ride['id']) }}"
+   class="btn btn-secondary" style="margin-top:1rem;">
+  Back to ride
+</a>
+{% endblock %}

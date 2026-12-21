@@ -1,0 +1,10 @@
+# CampusPool runtime dependencies
+# Install: pip install -r requirements.txt
+
+Flask==3.0.3
+Werkzeug==3.0.3        # password hashing; pinned to match Flask 3.0.x
+Flask-WTF==1.2.1       # CSRF protection
+python-dotenv==1.0.1   # loads .env file into os.environ
+
+# Test dependencies
+pytest==8.2.2

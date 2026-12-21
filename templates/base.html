@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CampusPool{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- ── Navigation ──────────────────────────────────────────────────────── -->
+<nav class="navbar">
+  <a class="navbar-brand" href="{{ url_for('main.index') }}">🚗 CampusPool</a>
+  <div class="navbar-links">
+    {% if current_user %}
+      <span class="navbar-user">{{ current_user['name'] }}</span>
+      {% if current_user['role'] == 'admin' %}
+        <a href="#">Admin</a>
+      {% endif %}
+      <a href="{{ url_for('auth.logout') }}">Logout</a>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}">Login</a>
+      <a href="{{ url_for('auth.register') }}">Register</a>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- ── Flash messages ──────────────────────────────────────────────────── -->
+<div class="flash-container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+</div>
+
+<!-- ── Page content ────────────────────────────────────────────────────── -->
+<main class="container">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <small>CampusPool — SRM KTR | Demo prototype</small>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — CampusPool{% endblock %}
+
+{% block content %}
+<h2>Welcome, {{ user['name'] }}!</h2>
+
+{% if user['is_flagged'] %}
+<div class="flash flash-error" style="margin-bottom:1rem;">
+  ⚠️ <strong>Your account has been flagged for review.</strong>
+  You cannot publish rides, request seats, or accept requests until an admin reviews and unflags your account.
+  Please <a href="mailto:admin@srmist.edu.in">contact admin</a> for assistance.
+</div>
+{% endif %}
+
+<div class="dashboard-grid">
+  <a href="{{ url_for('rides.search_rides') }}" class="card-action">
+    <span class="card-action-icon">🔍</span><span>Find a ride</span>
+  </a>
+  {% if has_vehicle %}
+  <a href="{{ url_for('rides.publish_ride') }}" class="card-action">
+    <span class="card-action-icon">🚗</span><span>Offer a ride</span>
+  </a>
+  {% else %}
+  <a href="{{ url_for('profile.vehicles') }}" class="card-action" title="Add a vehicle first">
+    <span class="card-action-icon">🚗</span><span>Offer a ride</span>
+  </a>
+  {% endif %}
+  <a href="{{ url_for('bookings.my_bookings') }}" class="card-action">
+    <span class="card-action-icon">📋</span>
+    <span>My bookings{% if notif_count %} <span class="notif-dot">{{ notif_count }}</span>{% endif %}</span>
+  </a>
+  <a href="{{ url_for('profile.profile') }}" class="card-action">
+    <span class="card-action-icon">👤</span><span>My profile</span>
+  </a>
+  {% if user['role'] == 'admin' %}
+  <a href="{{ url_for('admin.admin_dashboard') }}" class="card-action">
+    <span class="card-action-icon">🛡️</span><span>Admin panel</span>
+  </a>
+  {% endif %}
+</div>
+
+{% if my_rides %}
+<div class="card">
+  <h3>Your upcoming rides (as driver)</h3>
+  {% for r in my_rides %}
+  <div class="list-row">
+    <span>{{ r['departure_time']|ist }}</span>
+    <span class="text-muted">{{ r['booked_count'] }}/{{ r['total_seats'] }} booked</span>
+    <a href="{{ url_for('rides.ride_detail', ride_id=r['id']) }}" class="btn btn-sm btn-secondary">
+      View
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if my_bookings %}
+<div class="card">
+  <h3>Your upcoming trips (as passenger)</h3>
+  {% for b in my_bookings %}
+  <div class="list-row">
+    <span>{{ b['departure_time']|ist }}</span>
+    <span>{{ b['pickup_name'] }} → {{ b['drop_name'] }}</span>
+    <a href="{{ url_for('rides.ride_detail', ride_id=b['ride_id']) }}" class="btn btn-sm btn-secondary">
+      View
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="info-box">
+  <strong>Reliability score:</strong>
+  {{ "%.0f"|format(user['reliability_score'] * 100) }}%
+  &nbsp;·&nbsp;
+  <a href="{{ url_for('profile.profile') }}">Edit profile</a>
+</div>
+{% endblock %}

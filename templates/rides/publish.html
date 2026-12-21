@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Publish a Ride — CampusPool{% endblock %}
+
+{% block content %}
+<h2>Publish a ride</h2>
+<p class="subtitle">Build your route by selecting stops in order.</p>
+
+<div class="card">
+  <form method="post" action="{{ url_for('rides.publish_ride') }}" novalidate id="publish-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <!-- Vehicle -->
+    <div class="form-group">
+      <label for="vehicle_id">Vehicle</label>
+      <select id="vehicle_id" name="vehicle_id" required>
+        <option value="">Select vehicle…</option>
+        {% for v in vehicles %}
+          <option value="{{ v['id'] }}">
+            {{ v['type']|capitalize }} — {{ v['number_plate'] }}
+            ({{ v['seats'] }} seats, {{ v['mileage_kmpl'] }} km/l)
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Departure time (input is in IST; server converts to UTC) -->
+    <div class="form-group">
+      <label for="departure_time">Departure time <small>(IST)</small></label>
+      <input id="departure_time" name="departure_time" type="datetime-local" required>
+    </div>
+
+    <!-- Total seats -->
+    <div class="form-group">
+      <label for="total_seats">Seats to offer</label>
+      <input id="total_seats" name="total_seats" type="number" min="1" max="6" required>
+    </div>
+
+    <!-- Fuel price -->
+    <div class="form-group">
+      <label for="fuel_price_per_l">Current fuel price (₹/litre)</label>
+      <input id="fuel_price_per_l" name="fuel_price_per_l" type="number"
+             min="1" step="0.1" placeholder="100.00" required>
+    </div>
+
+    <!-- Route builder -->
+    <div class="form-group">
+      <label>Route stops <small>(add in order — first = start, last = destination)</small></label>
+
+      <div id="route-builder" class="route-builder">
+        <div id="stop-list" class="stop-list">
+          <!-- Stops added here dynamically -->
+        </div>
+
+        <div class="stop-adder">
+          <select id="stop-select">
+            <option value="">Add a stop…</option>
+            {% for s in stops %}
+              <option value="{{ s['id'] }}" data-name="{{ s['name'] }}" data-kind="{{ s['kind'] }}">
+                {{ s['name'] }}{% if s['kind'] != 'corridor' %} ({{ s['kind'] }}){% endif %}
+              </option>
+            {% endfor %}
+          </select>
+          <button type="button" class="btn btn-secondary" onclick="addStop()">+ Add</button>
+        </div>
+      </div>
+
+      <!-- Hidden inputs written by JS -->
+      <div id="hidden-stops"></div>
+      <small id="stop-count-hint" class="text-muted">Select at least 2 stops.</small>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-full"
+            onclick="return validateStops()">Publish ride</button>
+  </form>
+</div>
+
+<script>
+  // Simple route builder: maintains an ordered list of stops and writes
+  // hidden <input name="stop_ids"> elements that the server reads.
+  const stopList = [];   // [{id, name}]
+
+  function addStop() {
+    const sel = document.getElementById('stop-select');
+    const id  = sel.value;
+    const name = sel.options[sel.selectedIndex]?.dataset?.name;
+    if (!id) return;
+    if (stopList.find(s => s.id === id)) {
+      alert('That stop is already in your route.');
+      return;
+    }
+    stopList.push({id, name});
+    sel.value = '';
+    renderStops();
+  }
+
+  function removeStop(idx) {
+    stopList.splice(idx, 1);
+    renderStops();
+  }
+
+  function renderStops() {
+    const listEl   = document.getElementById('stop-list');
+    const hiddenEl = document.getElementById('hidden-stops');
+    const hintEl   = document.getElementById('stop-count-hint');
+
+    listEl.innerHTML   = '';
+    hiddenEl.innerHTML = '';
+
+    stopList.forEach((s, i) => {
+      // Visible tag
+      const tag = document.createElement('div');
+      tag.className = 'stop-tag';
+      tag.innerHTML = `<span>${i === 0 ? '🟢' : i === stopList.length - 1 ? '🔴' : '⚪'} ${s.name}</span>
+                       <button type="button" onclick="removeStop(${i})">✕</button>`;
+      listEl.appendChild(tag);
+
+      // Hidden input consumed by Flask
+      const inp = document.createElement('input');
+      inp.type  = 'hidden';
+      inp.name  = 'stop_ids';
+      inp.value = s.id;
+      hiddenEl.appendChild(inp);
+    });
+
+    hintEl.textContent = stopList.length < 2
+      ? 'Select at least 2 stops.'
+      : `${stopList.length} stops selected.`;
+  }
+
+  function validateStops() {
+    if (stopList.length < 2) {
+      alert('Please add at least 2 stops to your route.');
+      return false;
+    }
+    return true;
+  }
+</script>
+{% endblock %}

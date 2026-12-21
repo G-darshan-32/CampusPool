@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Register — CampusPool{% endblock %}
+
+{% block content %}
+<div class="card card-narrow">
+  <h2>Create account</h2>
+  <p class="subtitle">SRM KTR students only — use your @srmist.edu.in email.</p>
+
+  <form method="post" action="{{ url_for('auth.register') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group">
+      <label for="name">Full name</label>
+      <input id="name" name="name" type="text" autocomplete="name"
+             value="{{ name or '' }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="email">College email</label>
+      <input id="email" name="email" type="email" autocomplete="email"
+             placeholder="as0115@srmist.edu.in"
+             value="{{ email or '' }}" required>
+      <small>Format: first initial + last initial + DDMM of birth · e.g. Arjun Sharma born 15 Jan → as0115@srmist.edu.in</small>
+    </div>
+
+    <div class="form-group">
+      <label for="reg_number">Registration number</label>
+      <input id="reg_number" name="reg_number" type="text"
+             placeholder="RA2112001234"
+             value="{{ reg_number or '' }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="phone">Phone number</label>
+      <input id="phone" name="phone" type="tel" autocomplete="tel"
+             value="{{ phone or '' }}" required>
+      <small>Shared only with your confirmed ride partner.</small>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password <small>(min 8 chars)</small></label>
+      <input id="password" name="password" type="password"
+             autocomplete="new-password" required>
+    </div>
+
+    <div class="form-group">
+      <label for="confirm_password">Confirm password</label>
+      <input id="confirm_password" name="confirm_password" type="password"
+             autocomplete="new-password" required>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-full">Create account</button>
+  </form>
+
+  <p class="form-footer">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</div>
+{% endblock %}

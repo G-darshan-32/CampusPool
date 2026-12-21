@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}Find a Ride — CampusPool{% endblock %}
+
+{% block content %}
+<h2>Find a ride</h2>
+
+<!-- NL search bar (shown only when feature-flag is on) -->
+{% if nl_enabled %}
+<div class="card" style="margin-bottom:.75rem;">
+  <form method="get" action="{{ url_for('rides.search_rides') }}">
+    <div class="form-group" style="margin-bottom:.5rem;">
+      <label for="nl_query">Describe your trip <small>(e.g. "need a ride from Chromepet to SRM around 7:30 tomorrow")</small></label>
+      <div style="display:flex; gap:.5rem;">
+        <input id="nl_query" name="nl_query" type="text"
+               value="{{ nl_query or '' }}"
+               placeholder="e.g. ride from Tambaram to SRM at 8am tomorrow">
+        <button type="submit" class="btn btn-primary" style="white-space:nowrap;">✨ Search</button>
+      </div>
+    </div>
+  </form>
+  {% if nl_used %}
+    <p class="text-muted small">✓ Interpreted your query — results shown below. Adjust stops/time if needed.</p>
+    {% if pickup_stop and drop_stop and when_str %}
+    <div class="flash flash-info" style="margin-top:.5rem;">
+      We understood: <strong>{{ pickup_stop['name'] }}</strong>
+      → <strong>{{ drop_stop['name'] }}</strong>
+      at <strong>{{ when_str | replace('T', ' ') }}</strong> IST.
+      Edit the form below if that's not right.
+    </div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endif %}
+
+<!-- Manual search form -->
+<div class="card">
+  <form method="get" action="{{ url_for('rides.search_rides') }}" novalidate>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="pickup_stop_id">Pickup stop</label>
+        <select id="pickup_stop_id" name="pickup_stop_id" required>
+          <option value="">Select pickup…</option>
+          {% for s in all_stops %}
+            <option value="{{ s['id'] }}"
+              {% if pickup_id == s['id'] %}selected{% endif %}>
+              {{ s['name'] }}{% if s['kind'] != 'corridor' %} ({{ s['kind'] }}){% endif %}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="drop_stop_id">Drop stop</label>
+        <select id="drop_stop_id" name="drop_stop_id" required>
+          <option value="">Select drop…</option>
+          {% for s in all_stops %}
+            <option value="{{ s['id'] }}"
+              {% if drop_id == s['id'] %}selected{% endif %}>
+              {{ s['name'] }}{% if s['kind'] != 'corridor' %} ({{ s['kind'] }}){% endif %}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="when">Desired departure <small>(IST)</small></label>
+        <input id="when" name="when" type="datetime-local"
+               value="{{ when_str or '' }}" required>
+      </div>
+      <div class="form-group">
+        <label for="window">Time window <small>(±minutes)</small></label>
+        <select id="window" name="window">
+          <option value="30"  {% if window_min == 30  %}selected{% endif %}>±30 min</option>
+          <option value="60"  {% if window_min == 60  %}selected{% endif %}>±60 min</option>
+          <option value="90"  {% if window_min == 90  %}selected{% endif %}>±90 min</option>
+          <option value="120" {% if window_min == 120 %}selected{% endif %}>±2 hours</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Search</button>
+  </form>
+</div>
+
+<!-- Results -->
+{% if searched %}
+  {% if results %}
+    <p class="results-count">
+      {{ results|length }} ride{{ 's' if results|length != 1 }} found
+      {% if pickup_stop %}from <strong>{{ pickup_stop['name'] }}</strong>{% endif %}
+      {% if drop_stop %}to <strong>{{ drop_stop['name'] }}</strong>{% endif %}
+    </p>
+
+    <!-- Leaflet map showing all matching rides -->
+    <div id="map" class="map-container"></div>
+
+    {% for r in results %}
+    <div class="card ride-card">
+      <div class="ride-card-header">
+        <div>
+          <strong>{{ r['ride']['departure_time']|ist }}</strong>
+          <span class="text-muted"> · {{ r['ride']['driver_name'] }}</span>
+        </div>
+        <div class="score-badge {% if loop.first %}score-top{% endif %}">
+          {% if loop.first %}<span class="recommended-badge">★ Recommended</span>{% endif %}
+          {{ "%.0f"|format(r['score'] * 100) }}% match
+        </div>
+      </div>
+
+      <!-- Route summary -->
+      <div class="route-summary">
+        <span class="stop-pill pickup">{{ r['pickup_stop'] }}</span>
+        <span class="route-arrow">→</span>
+        <span class="stop-pill drop">{{ r['drop_stop'] }}</span>
+        <span class="text-muted small">{{ r['overlap_km'] }} km</span>
+      </div>
+
+      <!-- Score breakdown -->
+      <details class="score-breakdown">
+        <summary>Why this match?</summary>
+        <ul class="breakdown-list">
+          <li>Route overlap: {{ r['breakdown']['shared_km_pct'] }}%
+              <span class="weight">(weight 60%)</span></li>
+          <li>Time fit: {{ r['breakdown']['time_fit_pct'] }}%
+              <span class="weight">(weight 25%)</span></li>
+          <li>Driver reliability: {{ r['breakdown']['reliability_pct'] }}%
+              <span class="weight">(weight 15%)</span></li>
+        </ul>
+      </details>
+
+      <!-- Fare estimate -->
+      <div class="fare-estimate">
+        <span>Estimated voluntary contribution:</span>
+        <strong>₹{{ r['fare_estimate'] }}</strong>
+        <small class="text-muted">(fuel cost share, not a fare)</small>
+      </div>
+
+      <div class="ride-card-footer">
+        <span class="text-muted small">
+          {{ r['ride']['vehicle_type']|capitalize }} ·
+          {{ r['ride']['total_seats'] }} seat{{ 's' if r['ride']['total_seats'] != 1 }}
+        </span>
+        {% if r['already_requested'] %}
+          <span class="badge badge-info">Request sent</span>
+        {% else %}
+          <a href="{{ url_for('rides.ride_detail', ride_id=r['ride']['id']) }}"
+             class="btn btn-primary btn-sm">View &amp; Request</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+
+  {% else %}
+    <div class="empty-state">
+      <p>No matching rides found. Try widening your time window or check back later.</p>
+    </div>
+  {% endif %}
+{% endif %}
+
+<!-- Leaflet map (CDN, no build step) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+{% if results %}
+  const map = L.map('map').setView([12.92, 80.12], 11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 18,
+  }).addTo(map);
+
+  const colours = ['#2563eb','#16a34a','#d97706','#dc2626','#7c3aed'];
+  const rideData = {{ results | tojson }};
+
+  rideData.forEach((r, ri) => {
+    const colour = colours[ri % colours.length];
+    const coords = r.ride_stops.map(s => [s.lat, s.lng]);
+    if (coords.length > 1) {
+      L.polyline(coords, {color: colour, weight: 3, opacity: 0.8}).addTo(map);
+    }
+    r.ride_stops.forEach(s => {
+      const marker = L.circleMarker([s.lat, s.lng], {
+        radius: 5, color: colour, fillColor: colour, fillOpacity: 0.9,
+      }).addTo(map);
+      marker.bindPopup(`<strong>${s.stop_name}</strong>`);
+    });
+  });
+{% endif %}
+</script>
+{% endblock %}
